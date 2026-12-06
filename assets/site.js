@@ -184,27 +184,31 @@
   }
 })();
 
-/* Share button: native share sheet on phones, copy link elsewhere */
+/* Share: native share sheet on phones, copy link elsewhere */
 (function () {
-  var b = document.querySelector("[data-share]"); if (!b) return;
   var fr = document.documentElement.lang === "fr";
-  var msg = b.querySelector(".share-msg");
-  function say(t) { msg.textContent = t; msg.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(function () { msg.classList.remove("on"); }, 1800); }
-  b.addEventListener("click", function () {
+  var done = fr ? "Lien copié" : "Link copied";
+  function share(el) {
     var url = location.href.split("#")[0];
-    var title = document.title;
+    var msg = el.querySelector(".share-msg");
+    function say(t) {
+      if (msg) { msg.textContent = t; msg.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(function () { msg.classList.remove("on"); }, 1800); }
+      else { if (!el._orig) el._orig = el.textContent; el.textContent = t; clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = el._orig; }, 1800); }
+    }
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      navigator.share({ title: title, url: url }).catch(function () {});
+      navigator.share({ title: document.title, url: url }).catch(function () {});
       return;
     }
     function fallback() {
       var ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); say(fr ? "Lien copié" : "Link copied"); } catch (e) { say(url); }
+      try { document.execCommand("copy"); say(done); } catch (e) { say(url); }
       document.body.removeChild(ta);
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { say(fr ? "Lien copié" : "Link copied"); }, fallback);
-    } else fallback();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say(done); }, fallback);
+    else fallback();
+  }
+  document.querySelectorAll("[data-share], [data-share-link]").forEach(function (el) {
+    el.addEventListener("click", function (e) { e.preventDefault(); share(el); });
   });
 })();
