@@ -193,7 +193,7 @@
     var msg = el.querySelector(".share-msg");
     function say(t) {
       if (msg) { msg.textContent = t; msg.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(function () { msg.classList.remove("on"); }, 1800); }
-      else { if (!el._orig) el._orig = el.textContent; el.textContent = t; clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = el._orig; }, 1800); }
+      else { if (!el._orig) { el._orig = el.textContent; el.style.minWidth = el.getBoundingClientRect().width + "px"; el.style.textAlign = "left"; } el.textContent = t; clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = el._orig; }, 1800); }
     }
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       navigator.share({ title: document.title, url: url }).catch(function () {});
