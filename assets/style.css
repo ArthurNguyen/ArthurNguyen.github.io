@@ -457,3 +457,6 @@ mark.q { background: #ffe58a; color: #000; padding: 0 0.2em; border-radius: 2px;
 .share-msg { position: absolute; top: 100%; right: 0; margin-top: 0.4rem; white-space: nowrap; font-family: var(--sans); font-size: 0.75rem; line-height: 1.2; color: var(--paper); background: var(--ink); padding: 0.3rem 0.55rem; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .share-msg.on { opacity: 1; }
 @media (max-width: 640px) { .share-btn { margin-left: 0.6rem; } }
+/* A button that looks like a link (contact "Share this page") */
+.linklike { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-decoration-line: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.linklike:hover { color: var(--accent-ink); text-decoration-thickness: 2px; }
