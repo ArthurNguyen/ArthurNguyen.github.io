@@ -183,3 +183,28 @@
     links.forEach(function (a) { var t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
   }
 })();
+
+/* Share button: native share sheet on phones, copy link elsewhere */
+(function () {
+  var b = document.querySelector("[data-share]"); if (!b) return;
+  var fr = document.documentElement.lang === "fr";
+  var msg = b.querySelector(".share-msg");
+  function say(t) { msg.textContent = t; msg.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(function () { msg.classList.remove("on"); }, 1800); }
+  b.addEventListener("click", function () {
+    var url = location.href.split("#")[0];
+    var title = document.title;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ title: title, url: url }).catch(function () {});
+      return;
+    }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); say(fr ? "Lien copié" : "Link copied"); } catch (e) { say(url); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { say(fr ? "Lien copié" : "Link copied"); }, fallback);
+    } else fallback();
+  });
+})();
